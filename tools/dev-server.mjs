@@ -17,5 +17,5 @@ createServer(async (req, res) => {
     return;
   }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-    .end(await readFile(new URL(req.url.startsWith("/preview") ? "../preview/index.html" : "../index.html", import.meta.url)));
+    .end(await readFile(new URL("../index.html", import.meta.url)));
 }).listen(Number(process.env.PORT ?? 3464), "127.0.0.1", () => console.log("http://localhost:3464"));
