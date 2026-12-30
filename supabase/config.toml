@@ -1,0 +1,5 @@
+project_id = "otorkvmcnhwspjwypurb"
+
+# ログインなしで使う公開ページから呼ぶ。守りは関数内の暗証番号と待ち時間で行う
+[functions.kanpai]
+verify_jwt = false
