@@ -78,7 +78,7 @@ input:focus,select:focus,button:focus-visible,#cupwrap:focus-visible{outline:2px
 @keyframes light{0%{transform:scale(.05);opacity:1}100%{transform:scale(1.15);opacity:0}}
 
 /* 番号 */
-#result{position:relative}
+#result{position:relative;overflow:hidden;overflow:clip}
 .first{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 #crest{position:absolute;left:50%;top:50%;width:min(108vw,460px);transform:translate(-50%,-50%);opacity:.22;pointer-events:none}
 .first p{position:relative;font-size:16px;letter-spacing:.4em;text-indent:.4em;color:var(--kin)}
@@ -95,6 +95,11 @@ input:focus,select:focus,button:focus-visible,#cupwrap:focus-visible{outline:2px
 #guide i{display:block;width:0;height:0;margin:8px auto 0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:13px solid var(--kin);animation:nudge 1.5s ease-in-out infinite}
 #guide i+i{margin-top:3px;opacity:.5;animation-delay:.18s}
 @keyframes nudge{50%{transform:translateY(7px)}}
+/* 右上の小さな残り時間 */
+#gauge{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:3;width:24px;height:24px;pointer-events:none;opacity:.6;transform:rotate(-90deg)}
+#gauge circle{fill:none;stroke:var(--kin)}
+#gauge .left{stroke-width:14;stroke-dasharray:100;animation:drain linear forwards}
+@keyframes drain{to{stroke-dashoffset:100}}
 .gap{height:240vh;height:240svh}
 #hint{font-size:15px;line-height:2.6;letter-spacing:.06em;padding:0 14px;opacity:0;transform:translateY(20px);transition:opacity 1.8s ease,transform 1.8s ease}
 #hint span{display:block}
@@ -205,6 +210,11 @@ dialog .msg{min-height:1.8em;text-align:center;color:var(--suou)}
 </section>
 
 <div id="guide" aria-hidden="true">下へ<i></i><i></i></div>
+
+<svg id="gauge" viewBox="0 0 36 36" aria-hidden="true" hidden>
+  <circle cx="18" cy="18" r="16" stroke-width="1.5"/>
+  <circle class="left" cx="18" cy="18" r="7" pathLength="100"/>
+</svg>
 
 <dialog id="admin">
   <h2>設定</h2>
@@ -475,6 +485,7 @@ async function keepAwake() {
 function nudge() {
   if (!nudgeAt || Date.now() < nudgeAt) return;
   nudgeAt = 0;
+  $('gauge').setAttribute('hidden', '');
   $('more').textContent = 'だけでは足りない。。。。。';
   $('more').classList.add('show');
   if (!hintSeen) $('guide').classList.add('show');
@@ -483,11 +494,14 @@ function startNudge() {
   clearNudge();
   nudgeAt = Date.now() + NUDGE_AFTER;
   nudgeTimer = setTimeout(nudge, NUDGE_AFTER);
+  $('gauge').querySelector('.left').style.animationDuration = `${NUDGE_AFTER}ms`;
+  $('gauge').removeAttribute('hidden');
   keepAwake();
 }
 function clearNudge() {
   clearTimeout(nudgeTimer);
   nudgeAt = 0;
+  $('gauge').setAttribute('hidden', '');
   hintSeen = false;
   $('more').textContent = '';
   $('more').classList.remove('show');
