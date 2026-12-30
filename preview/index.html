@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d111c">
+<title>乾杯の鍵</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%238e354a'/%3E%3Cpath d='M7 13h18c-1 6-5 8-9 8s-8-2-9-8z' fill='%23f4efe3'/%3E%3Cpath d='M13 21h6l1 3h-8z' fill='%23f4efe3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--yoi:#0d111c;--fumi:#f1e9d8;--usu:#a9a797;--suou:#8e1f3c;--kin:#cfa85c;--paper:#fbf8f0;--ai:#27384a}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--yoi);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;color:var(--fumi);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;text-align:center;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 32%,#2a3150 0,#161c2e 42%,#0d111c 78%)}
+
+main{max-width:380px;margin:0 auto;padding:max(30px,env(safe-area-inset-top)) 26px 40px}
+h1{font-size:27px;font-weight:700;letter-spacing:.36em;margin-right:-.36em}
+.fade{animation:rise .7s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+
+/* 盃 */
+#cupwrap{position:relative;width:240px;max-width:78%;margin:26px auto 14px;transition:width .5s,margin .5s}
+#cupwrap.small{width:160px;margin:12px auto 4px}
+#float{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+#cup{display:block;width:100%;overflow:visible}
+#sake{transform:translateY(50px);transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+#wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-60px)}}
+#ring{fill:none;stroke:var(--kin);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .25s,opacity .25s}
+#cupwrap.ready{cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cupwrap.ready #cup{filter:drop-shadow(0 0 14px rgba(233,205,130,.55))}
+#cupwrap.ready #ring{opacity:.35}
+#cupwrap.holding #ring{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s linear}
+#cupwrap.holding #wave{animation-duration:.45s}
+#cupwrap.holding #float{animation:shiver .18s linear infinite}
+@keyframes shiver{25%{transform:translateX(1.2px)}75%{transform:translateX(-1.2px)}}
+
+.lead{font-size:16px;letter-spacing:.14em;line-height:2;margin:6px 0 26px}
+.ask{font-size:20px;letter-spacing:.2em;margin-bottom:4px}
+.count{font-size:12px;letter-spacing:.3em;color:var(--kin);margin-bottom:10px}
+label,.label{display:block;text-align:left;font-size:13px;letter-spacing:.14em;margin:0 0 6px;color:var(--usu)}
+.field{margin-bottom:16px}
+.step{min-height:80px}
+input,select{font:inherit;font-size:18px;color:var(--fumi);background-color:rgba(255,255,255,.07);border:1px solid rgba(207,168,92,.45);border-radius:2px;padding:11px 12px;width:100%}
+select option{color:#111}
+input:focus,select:focus,button:focus-visible,#cupwrap:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.md{display:flex;align-items:center;gap:8px}
+.md select{flex:1;min-width:0}
+.btn{font:inherit;font-size:17px;letter-spacing:.3em;text-indent:.3em;width:100%;padding:14px;border:1px solid var(--kin);border-radius:2px;background:var(--suou);color:#fdf6ec;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:3.4em;margin-top:12px;color:#f0b8a8;font-size:14px;line-height:1.7}
+.msg b{display:block;font-size:20px;letter-spacing:.3em}
+.prev{font:inherit;font-size:13px;letter-spacing:.15em;background:none;border:0;color:var(--usu);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
+#press p{font-size:18px;letter-spacing:.18em;margin-top:18px;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.5}}
+
+/* 開花 */
+#bloom{position:fixed;inset:0;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(13,17,28,.82);animation:veil 2.2s ease both}
+@keyframes veil{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+#bloom svg{width:min(130vw,560px);height:auto;flex:none}
+.petals{transform:scale(0);animation:open 1.3s cubic-bezier(.2,.8,.25,1.08) forwards}
+@keyframes open{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.light{fill:none;stroke:#f6dfa0;opacity:0;animation:light 1.6s ease-out forwards}
+@keyframes light{0%{transform:scale(.05);opacity:1}100%{transform:scale(1.15);opacity:0}}
+
+/* 番号 */
+#result{position:relative}
+.first{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+#crest{position:absolute;left:50%;top:50%;width:min(108vw,460px);transform:translate(-50%,-50%);opacity:.22;pointer-events:none}
+.first p{position:relative;font-size:16px;letter-spacing:.4em;text-indent:.4em;color:var(--kin)}
+#dials{position:relative;display:flex;justify-content:center;gap:10px;margin-top:26px}
+.dial{width:78px;height:112px;overflow:hidden;border:1px solid var(--kin);border-radius:8px;background:linear-gradient(#060910,#27304b 50%,#060910);box-shadow:0 8px 24px rgba(0,0,0,.5);position:relative}
+.dial::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,9,16,.85),transparent 30% 70%,rgba(6,9,16,.85))}
+.reel{transition-property:transform;transition-timing-function:cubic-bezier(.2,.75,.25,1.04)}
+.reel span{display:block;height:110px;line-height:110px;font-size:64px;font-weight:700;color:var(--paper)}
+.gap{height:240vh;height:240svh}
+#hint{font-size:15px;line-height:2.6;letter-spacing:.06em;padding:0 14px;opacity:0;transform:translateY(20px);transition:opacity 1.8s ease,transform 1.8s ease}
+#hint span{display:block}
+#hint.show{opacity:1;transform:none}
+.tail{padding:24vh 0 14vh}
+.sub{font:inherit;font-size:14px;letter-spacing:.2em;background:none;border:1px solid var(--kin);color:inherit;border-radius:2px;padding:9px 22px;cursor:pointer}
+
+/* 隠し設定 */
+#secret{position:fixed;top:0;left:0;width:56px;height:56px;background:transparent;border:0;-webkit-tap-highlight-color:transparent;z-index:5}
+#secret:focus{outline:none}
+dialog{margin:auto;width:min(92vw,340px);border:1px solid var(--kin);background:var(--paper);color:var(--ai);font:inherit;padding:22px}
+dialog::backdrop{background:rgba(5,8,14,.7)}
+dialog h2{font-size:17px;letter-spacing:.2em;margin-bottom:16px;text-align:center}
+dialog label,dialog .label{color:#6b7480}
+dialog input,dialog select{color:var(--ai);background-color:#fff;border-color:#d8cdb4}
+dialog .field{margin-bottom:14px}
+#days{list-style:none;margin:0 0 18px}
+#days li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5dcc6;padding:8px 2px}
+dialog .sub{display:block;margin:14px auto 0}
+dialog .msg{min-height:1.8em;text-align:center;color:var(--suou)}
+
+@media (prefers-reduced-motion:reduce){
+  #float,#wave,#press p,#cupwrap.holding #float{animation:none}
+  #sake,#cupwrap,.reel{transition-duration:.01s!important}
+  .fade,.petals{animation-duration:.01s;animation-delay:0s!important;transform:none}
+  .light{display:none}
+}
+</style>
+</head>
+<body>
+<button id="secret" type="button" aria-label="設定"></button>
+
+<main id="main">
+  <h1>乾杯の鍵</h1>
+
+  <div id="cupwrap">
+    <div id="float">
+      <svg id="cup" viewBox="0 0 200 150" aria-hidden="true">
+        <defs>
+          <clipPath id="bowl"><path d="M20 56 C28 98 62 108 100 108 S172 98 180 56 C160 70 40 70 20 56 Z"/></clipPath>
+          <linearGradient id="liquor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeeb9"/><stop offset="1" stop-color="#c99b45"/></linearGradient>
+          <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1f3c"/><stop offset="1" stop-color="#3d0c1a"/></linearGradient>
+        </defs>
+        <circle id="ring" cx="100" cy="75" r="96" pathLength="100" transform="rotate(-90 100 75)"/>
+        <path d="M76 112 h48 l9 18 H67 Z" fill="url(#lacquer)" stroke="#cfa85c" stroke-width="1"/>
+        <path d="M12 52 C20 104 58 116 100 116 S180 104 188 52 Z" fill="url(#lacquer)"/>
+        <ellipse cx="100" cy="52" rx="88" ry="17" fill="#2a0a12"/>
+        <g clip-path="url(#bowl)"><g id="sake"><g id="wave">
+          <path d="M-60 62 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V130 H-60 Z" fill="url(#liquor)"/>
+        </g></g></g>
+        <ellipse cx="100" cy="52" rx="88" ry="17" fill="none" stroke="#cfa85c" stroke-width="3"/>
+      </svg>
+    </div>
+  </div>
+
+  <section id="start" class="fade">
+    <p class="lead">今夜、あなたのためだけの鍵</p>
+    <button class="btn" id="begin" type="button">はじめる</button>
+  </section>
+
+  <form id="form" autocomplete="off" novalidate hidden>
+    <p class="ask" id="ask" aria-live="polite"></p>
+    <p class="count" id="count"></p>
+    <div class="field step">
+      <label for="initial">イニシャル</label>
+      <input id="initial" maxlength="10" autocapitalize="characters" enterkeyhint="next">
+    </div>
+    <div class="field step" hidden>
+      <label for="job">前職</label>
+      <input id="job" maxlength="40" enterkeyhint="next">
+    </div>
+    <div class="field step" hidden>
+      <span class="label">誕生日</span>
+      <div class="md">
+        <select id="month" aria-label="月"></select>月
+        <select id="day" aria-label="日"></select>日
+      </div>
+    </div>
+    <button class="btn" id="open">次へ</button>
+    <p class="msg" id="msg" role="status"></p>
+    <button class="prev" id="prev" type="button" hidden>ひとつ戻る</button>
+  </form>
+
+  <section id="press" hidden><p>盃を長押しして、乾杯</p></section>
+</main>
+
+<section id="result" hidden>
+  <div class="first">
+    <svg id="crest" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <p class="fade">鍵がひらきました</p>
+    <div id="dials" role="status"></div>
+  </div>
+  <div class="gap" aria-hidden="true"></div>
+  <p id="hint"><span>鍵には、まだ少し足りません。</span><span>今日の案内の、行のはじまりを見返して。</span><span>見つけた数字を、そっと足してください。</span></p>
+  <div class="tail"><button class="sub" id="back" type="button">とじる</button></div>
+</section>
+
+<dialog id="admin">
+  <h2>設定</h2>
+  <form id="pinForm" autocomplete="off">
+    <div class="field">
+      <label for="pin">暗証番号</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="64">
+    </div>
+    <button class="btn">ひらく</button>
+  </form>
+  <div id="panel" hidden>
+    <span class="label">登録されている誕生日</span>
+    <ul id="days"></ul>
+    <form id="addForm">
+      <span class="label">追加する誕生日</span>
+      <div class="md field">
+        <select id="aMonth" aria-label="月"></select>月
+        <select id="aDay" aria-label="日"></select>日
+      </div>
+      <button class="btn">登録する</button>
+    </form>
+  </div>
+  <p class="msg" id="aMsg" role="status"></p>
+  <button class="sub" id="close" type="button">とじる</button>
+</dialog>
+
+<script>
+const API = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? '/api'
+  : 'https://otorkvmcnhwspjwypurb.supabase.co/functions/v1/kanpai';
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function call(body) {
+  const abort = new AbortController();
+  const limit = setTimeout(() => abort.abort(), 10000);
+  try {
+    const r = await fetch(API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: abort.signal,
+    });
+    return await r.json();
+  } finally {
+    clearTimeout(limit);
+  }
+}
+
+function setupMd(m, d) {
+  const fill = (sel, n) => {
+    const keep = sel.value;
+    sel.replaceChildren(new Option('—', ''), ...Array.from({ length: n }, (_, i) => new Option(i + 1, i + 1)));
+    sel.value = Number(keep) <= n ? keep : '';
+  };
+  fill(m, 12); fill(d, 31);
+  m.addEventListener('change', () => fill(d, m.value ? new Date(2000, Number(m.value), 0).getDate() : 31));
+  return () => (m.value && d.value ? pad(m.value) + pad(d.value) : '');
+}
+const getMd = setupMd($('month'), $('day'));
+const getAdminMd = setupMd($('aMonth'), $('aDay'));
+
+/* ---- 音（ファイルなし。最初の操作で準備する） ---- */
+let audio = null;
+function wakeAudio() {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume();
+  } catch { audio = null; }
+}
+function clink() {
+  if (!audio) return;
+  const t = audio.currentTime + 0.02;
+  [[2093, .22, 2.6], [2099, .12, 2.4], [3322, .09, 1.6], [4978, .05, .9], [7040, .025, .4]].forEach(([f, v, len]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + len + 0.05);
+  });
+}
+
+/* ---- 盃 ---- */
+const pour = (thirds) => { $('sake').style.transform = `translateY(${[60, 34, 17, 0][thirds]}px)`; };
+pour(0);
+
+/* ---- 三つの問い ---- */
+const steps = [...document.querySelectorAll('.step')];
+const ASK = ['あなたの名を', '歩んできた道を', '生まれた日を'];
+let step = 0, busy = false, timer = 0, secretNumber = '';
+
+function showStep(n) {
+  step = n;
+  clearInterval(timer);
+  steps.forEach((el, i) => { el.hidden = i !== n; });
+  $('ask').textContent = ASK[n];
+  $('count').textContent = `${'一二三'[n]} / 三`;
+  $('open').textContent = n < 2 ? '次へ' : '鍵をひらく';
+  $('open').disabled = false;
+  $('prev').hidden = n === 0;
+  $('msg').textContent = '';
+  pour(n);
+}
+
+$('begin').addEventListener('click', () => {
+  wakeAudio();
+  $('start').hidden = true;
+  $('cupwrap').classList.add('small');
+  $('form').hidden = false;
+  $('form').classList.add('fade');
+  showStep(0);
+  $('initial').focus({ preventScroll: true });
+});
+$('prev').addEventListener('click', () => { if (!busy) showStep(step - 1); });
+
+function showRetry(wait) {
+  clearInterval(timer);
+  const until = Date.now() + wait * 1000;
+  const tick = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    const b = document.createElement('b');
+    b.textContent = 'もう一度';
+    $('msg').replaceChildren(b, left > 0 ? `あと ${left} 秒お待ちください` : '');
+    $('open').disabled = left > 0;
+    if (left <= 0) clearInterval(timer);
+  };
+  timer = setInterval(tick, 250);
+  tick();
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (busy) return;
+  wakeAudio();
+  clearInterval(timer);
+  const md = getMd();
+  if (![$('initial').value.trim(), $('job').value.trim(), md][step]) {
+    $('msg').textContent = '入力してください';
+    return;
+  }
+  if (step < 2) {
+    showStep(step + 1);
+    if (step === 1) $('job').focus({ preventScroll: true });
+    else document.activeElement.blur();
+    return;
+  }
+  busy = true;
+  $('open').disabled = true;
+  $('msg').textContent = '';
+  pour(3);
+  try {
+    const r = await call({ action: 'verify', md }); // イニシャルと前職は送らない
+    if (r.ok) return readyToToast(r.number);
+    if (r.ok !== false && r.error !== 'wait') throw new Error(r.error);
+    await sleep(500);
+    pour(2);
+    showRetry(r.wait || 0);
+  } catch {
+    $('msg').textContent = 'つながりませんでした。入力はそのまま残っています';
+    $('open').textContent = 'もう一度つなぐ';
+    $('open').disabled = false;
+  } finally {
+    busy = false;
+  }
+});
+
+/* ---- 長押しで乾杯 ---- */
+const cup = $('cupwrap');
+let holding = 0;
+
+function readyToToast(number) {
+  secretNumber = String(number);
+  document.activeElement.blur();
+  $('form').hidden = true;
+  $('press').hidden = false;
+  $('press').classList.add('fade');
+  cup.classList.remove('small');
+  cup.classList.add('ready');
+  cup.setAttribute('role', 'button');
+  cup.setAttribute('tabindex', '0');
+  cup.setAttribute('aria-label', '盃を長押しして、乾杯');
+  scrollTo(0, 0);
+}
+function disarm() {
+  cup.classList.remove('ready', 'holding');
+  ['role', 'tabindex', 'aria-label'].forEach((a) => cup.removeAttribute(a));
+}
+function holdStart() {
+  if (!cup.classList.contains('ready') || holding) return;
+  wakeAudio();
+  cup.classList.add('holding');
+  holding = setTimeout(toast, 1200);
+}
+function holdEnd() {
+  clearTimeout(holding);
+  holding = 0;
+  cup.classList.remove('holding');
+}
+cup.addEventListener('pointerdown', (e) => { if (e.button === 0) holdStart(); });
+['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((t) => cup.addEventListener(t, holdEnd));
+cup.addEventListener('contextmenu', (e) => e.preventDefault());
+cup.addEventListener('keydown', (e) => {
+  if (e.key !== ' ' && e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!e.repeat) holdStart();
+});
+cup.addEventListener('keyup', holdEnd);
+// 読み上げ機能からの操作（長押しができない）は、そのまま乾杯にする
+cup.addEventListener('click', (e) => { if (e.detail === 0 && cup.classList.contains('ready')) toast(); });
+
+/* ---- 切子の花 ---- */
+function flower(animate) {
+  const rings = [
+    { n: 16, r: 190, w: 34, fill: '#5c0f27', turn: 0 },
+    { n: 12, r: 140, w: 36, fill: '#8e1f3c', turn: 15 },
+    { n: 8, r: 92, w: 34, fill: '#b8294c', turn: 0 },
+  ];
+  const petal = ({ r, w, fill }) => {
+    const m = r * 0.62;
+    const cuts = [0.3, 0.5, 0.7].map((k) => `M0 ${-r * k} L${w * 0.7} ${-r * (k + 0.16)} M0 ${-r * k} L${-w * 0.7} ${-r * (k + 0.16)}`).join(' ');
+    return `<path d="M0 0 L${w} ${-m} L0 ${-r} L${-w} ${-m} Z" fill="${fill}" fill-opacity=".88" stroke="#f3d99a" stroke-width="1.4"/>`
+      + `<path d="${cuts} M0 0 L0 ${-r}" fill="none" stroke="#ffeef0" stroke-opacity=".55" stroke-width=".8"/>`;
+  };
+  const layers = rings.map((ring, i) => {
+    const body = Array.from({ length: ring.n }, (_, j) => `<g transform="rotate(${ring.turn + j * 360 / ring.n})">${petal(ring)}</g>`).join('');
+    return animate ? `<g class="petals" style="animation-delay:${0.25 - i * 0.1}s">${body}</g>` : `<g>${body}</g>`;
+  });
+  const core = '<circle r="24" fill="#f3d99a"/><path d="M0 -20 L20 0 L0 20 L-20 0 Z M-14 -14 H14 V14 H-14 Z" fill="none" stroke="#8e1f3c" stroke-width="1.5"/>';
+  return layers.join('') + core;
+}
+$('crest').innerHTML = flower(false);
+
+function toast() {
+  holdEnd();
+  if (!cup.classList.contains('ready')) return;
+  disarm();
+  clink();
+  navigator.vibrate?.(40); // iPhone の Safari では何も起きない
+
+  const veil = document.createElement('div');
+  veil.id = 'bloom';
+  const lights = [0, .18, .36].map((d, i) => `<circle class="light" r="190" stroke-width="${5 - i}" style="animation-delay:${d}s"/>`).join('');
+  veil.innerHTML = `<svg viewBox="-200 -200 400 400" aria-hidden="true">${flower(true)}${lights}</svg>`;
+  document.body.append(veil);
+  setTimeout(() => veil.remove(), calm ? 700 : 2200);
+  setTimeout(showNumber, calm ? 200 : 1500);
+}
+
+/* ---- 錠前のダイヤル ---- */
+function showNumber() {
+  $('main').hidden = true;
+  $('result').hidden = false;
+  $('hint').classList.remove('show');
+  scrollTo(0, 0);
+  const digits = [...secretNumber];
+  $('dials').setAttribute('aria-label', secretNumber);
+  $('dials').replaceChildren(...digits.map((d, i) => {
+    const dial = document.createElement('div');
+    dial.className = 'dial';
+    dial.setAttribute('aria-hidden', 'true');
+    const reel = document.createElement('div');
+    reel.className = 'reel';
+    const faces = [...Array((i + 2) * 10).keys()].map((k) => k % 10);
+    faces.push(d);
+    reel.append(...faces.map((f) => Object.assign(document.createElement('span'), { textContent: f })));
+    reel.style.transitionDuration = `${1.1 + i * 0.5}s`;
+    dial.append(reel);
+    return dial;
+  }));
+  const reels = [...$('dials').querySelectorAll('.reel')];
+  void $('dials').offsetHeight; // 開始位置を確定させてから回す
+  setTimeout(() => reels.forEach((reel) => {
+    reel.style.transform = `translateY(-${(reel.childElementCount - 1) * 110}px)`;
+  }), 60);
+}
+
+new IntersectionObserver((entries) => {
+  if (entries.some((x) => x.isIntersecting)) $('hint').classList.add('show');
+}, { rootMargin: '0px 0px -12% 0px' }).observe($('hint'));
+
+$('back').addEventListener('click', () => {
+  secretNumber = '';
+  $('dials').replaceChildren();
+  $('dials').removeAttribute('aria-label');
+  $('result').hidden = true;
+  $('main').hidden = false;
+  $('press').hidden = true;
+  $('form').reset();
+  $('form').hidden = true;
+  $('start').hidden = false;
+  cup.classList.remove('small');
+  pour(0);
+  scrollTo(0, 0);
+});
+
+/* ---- 隠し設定 ---- */
+let pin = '';
+const WAIT = (s) => `${s} 秒お待ちください`;
+
+async function admin(op, md) {
+  $('aMsg').textContent = '通信中…';
+  try {
+    const r = await call({ action: 'admin', pin, op, md });
+    if (r.ok) {
+      $('pinForm').hidden = true;
+      $('panel').hidden = false;
+      renderDays(r.days);
+      $('aMsg').textContent = op === 'add' ? '登録しました' : op === 'delete' ? '削除しました' : '';
+    } else if (r.error === 'wrong_pin') {
+      $('aMsg').textContent = '暗証番号が違います' + (r.wait ? `。${WAIT(r.wait)}` : '');
+    } else if (r.error === 'wait') {
+      $('aMsg').textContent = WAIT(r.wait);
+    } else if (r.error === 'pin_not_set') {
+      $('aMsg').textContent = '暗証番号がまだ設定されていません';
+    } else {
+      throw new Error(r.error);
+    }
+  } catch {
+    $('aMsg').textContent = 'つながりませんでした';
+  }
+}
+
+function renderDays(days) {
+  const items = days.map((md) => {
+    const li = document.createElement('li');
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'sub';
+    del.style.margin = '0';
+    del.textContent = '削除';
+    del.addEventListener('click', () => admin('delete', md));
+    li.append(`${Number(md.slice(0, 2))}月${Number(md.slice(2))}日`, del);
+    return li;
+  });
+  if (!items.length) {
+    const li = document.createElement('li');
+    li.textContent = 'まだありません';
+    items.push(li);
+  }
+  $('days').replaceChildren(...items);
+}
+
+function closeAdmin() {
+  pin = '';
+  $('pinForm').reset(); $('addForm').reset();
+  $('pinForm').hidden = false; $('panel').hidden = true;
+  $('days').replaceChildren();
+  $('aMsg').textContent = '';
+}
+$('secret').addEventListener('click', () => { closeAdmin(); $('admin').showModal(); });
+$('close').addEventListener('click', () => $('admin').close());
+$('admin').addEventListener('close', closeAdmin);
+$('pinForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  pin = $('pin').value;
+  if (pin) admin('list');
+});
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const md = getAdminMd();
+  if (md) admin('add', md);
+  else $('aMsg').textContent = '月と日を選んでください';
+});
+</script>
+</body>
+</html>
