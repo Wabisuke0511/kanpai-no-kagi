@@ -79,6 +79,14 @@ input:focus,select:focus,button:focus-visible,#cupwrap:focus-visible{outline:2px
 .dial::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,9,16,.85),transparent 30% 70%,rgba(6,9,16,.85))}
 .reel{transition-property:transform;transition-timing-function:cubic-bezier(.2,.75,.25,1.04)}
 .reel span{display:block;height:110px;line-height:110px;font-size:64px;font-weight:700;color:var(--paper)}
+#more{min-height:2em;margin-top:30px;font-size:17px;letter-spacing:.2em;text-indent:.2em;opacity:0;transition:opacity 2s ease}
+#more.show{opacity:1}
+/* 下へ誘うガイド */
+#guide{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:3;pointer-events:none;color:var(--kin);font-size:12px;letter-spacing:.3em;text-indent:.3em;opacity:0;transition:opacity 1.2s ease}
+#guide.show{opacity:1}
+#guide i{display:block;width:0;height:0;margin:8px auto 0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:13px solid var(--kin);animation:nudge 1.5s ease-in-out infinite}
+#guide i+i{margin-top:3px;opacity:.5;animation-delay:.18s}
+@keyframes nudge{50%{transform:translateY(7px)}}
 .gap{height:240vh;height:240svh}
 #hint{font-size:15px;line-height:2.6;letter-spacing:.06em;padding:0 14px;opacity:0;transform:translateY(20px);transition:opacity 1.8s ease,transform 1.8s ease}
 #hint span{display:block}
@@ -105,6 +113,7 @@ dialog .msg{min-height:1.8em;text-align:center;color:var(--suou)}
   #sake,#cupwrap,.reel{transition-duration:.01s!important}
   .fade,.petals{animation-duration:.01s;animation-delay:0s!important;transform:none}
   .light{display:none}
+  #guide i{animation:none}
 }
 </style>
 </head>
@@ -170,11 +179,14 @@ dialog .msg{min-height:1.8em;text-align:center;color:var(--suou)}
     <svg id="crest" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
     <p class="fade">鍵がひらきました</p>
     <div id="dials" role="status"></div>
+    <p id="more" aria-live="polite"></p>
   </div>
   <div class="gap" aria-hidden="true"></div>
   <p id="hint"><span>鍵には、まだ少し足りません。</span><span>今日の案内の、行のはじまりを見返して。</span><span>見つけた数字を、そっと足してください。</span></p>
   <div class="tail"><button class="sub" id="back" type="button">とじる</button></div>
 </section>
+
+<div id="guide" aria-hidden="true">下へ<i></i><i></i></div>
 
 <dialog id="admin">
   <h2>設定</h2>
@@ -426,6 +438,44 @@ function toast() {
   setTimeout(showNumber, calm ? 200 : 1500);
 }
 
+/* ---- 1分後のひとことと、下へのガイド ---- */
+const NUDGE_AFTER = 60000;
+let nudgeAt = 0, nudgeTimer = 0, hintSeen = false, wake = null;
+
+async function keepAwake() {
+  // 1分待つあいだに画面が消えないようにする（対応していない端末では何もしない）
+  try { wake = await navigator.wakeLock?.request('screen'); } catch { wake = null; }
+}
+function nudge() {
+  if (!nudgeAt || Date.now() < nudgeAt) return;
+  nudgeAt = 0;
+  $('more').textContent = 'だけでは足りない。。。。。';
+  $('more').classList.add('show');
+  if (!hintSeen) $('guide').classList.add('show');
+}
+function startNudge() {
+  clearNudge();
+  nudgeAt = Date.now() + NUDGE_AFTER;
+  nudgeTimer = setTimeout(nudge, NUDGE_AFTER);
+  keepAwake();
+}
+function clearNudge() {
+  clearTimeout(nudgeTimer);
+  nudgeAt = 0;
+  hintSeen = false;
+  $('more').textContent = '';
+  $('more').classList.remove('show');
+  $('guide').classList.remove('show');
+  wake?.release().catch(() => {});
+  wake = null;
+}
+// 別の画面から戻ったときは、経った時間で判断する
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || $('result').hidden) return;
+  nudge();
+  keepAwake();
+});
+
 /* ---- 錠前のダイヤル ---- */
 function showNumber() {
   $('main').hidden = true;
@@ -452,14 +502,19 @@ function showNumber() {
   setTimeout(() => reels.forEach((reel) => {
     reel.style.transform = `translateY(-${(reel.childElementCount - 1) * 110}px)`;
   }), 60);
+  startNudge();
 }
 
 new IntersectionObserver((entries) => {
-  if (entries.some((x) => x.isIntersecting)) $('hint').classList.add('show');
+  if (!entries.some((x) => x.isIntersecting)) return;
+  $('hint').classList.add('show');
+  hintSeen = true;
+  $('guide').classList.remove('show');
 }, { rootMargin: '0px 0px -12% 0px' }).observe($('hint'));
 
 $('back').addEventListener('click', () => {
   secretNumber = '';
+  clearNudge();
   $('dials').replaceChildren();
   $('dials').removeAttribute('aria-label');
   $('result').hidden = true;
