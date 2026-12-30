@@ -21,6 +21,10 @@ body{min-height:100vh;min-height:100dvh;color:var(--ai);font-family:"Shippori Mi
   background-size:44px 22px}
 main{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--kin);outline:1px solid var(--kin);outline-offset:4px;padding:30px 26px 34px;text-align:center}
 h1{font-size:30px;font-weight:700;letter-spacing:.28em;margin-right:-.28em}
+.lead{font-size:14px;line-height:2.1;letter-spacing:.12em;color:var(--usu);margin-top:14px}
+.count{font-size:13px;letter-spacing:.3em;color:var(--kin);margin-bottom:12px}
+.step{min-height:84px;animation:rise .5s ease-out both}
+.prev{font:inherit;font-size:13px;letter-spacing:.15em;background:none;border:0;color:var(--usu);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
 .rule{display:flex;align-items:center;gap:10px;margin:14px 0 26px;color:var(--kin);font-size:11px}
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--kin),transparent)}
 label,.label{display:block;text-align:left;font-size:14px;letter-spacing:.14em;margin:0 0 6px;color:var(--usu)}
@@ -67,26 +71,29 @@ dialog .msg{min-height:1.8em;text-align:center}
 
 <main>
   <h1>乾杯の鍵</h1>
+  <p class="lead">三つの答えがそろう夜、<br>盃の底で何かが目をさます。</p>
   <div class="rule">◆</div>
 
   <form id="form" autocomplete="off" novalidate>
-    <div class="field">
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="field step">
       <label for="initial">イニシャル</label>
-      <input id="initial" maxlength="10" autocapitalize="characters">
+      <input id="initial" maxlength="10" autocapitalize="characters" enterkeyhint="next">
     </div>
-    <div class="field">
+    <div class="field step" hidden>
       <label for="job">前職</label>
-      <input id="job" maxlength="40">
+      <input id="job" maxlength="40" enterkeyhint="next">
     </div>
-    <div class="field">
+    <div class="field step" hidden>
       <span class="label">誕生日</span>
       <div class="md">
         <select id="month" aria-label="月"></select>月
         <select id="day" aria-label="日"></select>日
       </div>
     </div>
-    <button class="btn" id="open">鍵をひらく</button>
+    <button class="btn" id="open">次へ</button>
     <p class="msg" id="msg" role="status"></p>
+    <button class="prev" id="prev" type="button" hidden>ひとつ戻る</button>
   </form>
 
   <section id="stage" hidden>
@@ -181,14 +188,38 @@ function showRetry(wait) {
   tick();
 }
 
+/* 一問ずつ出す */
+const steps = [...document.querySelectorAll('.step')];
+let step = 0, busy = false;
+function showStep(n) {
+  step = n;
+  clearInterval(timer);
+  steps.forEach((el, i) => { el.hidden = i !== n; });
+  $('count').textContent = `${'一二三'[n]} / 三`;
+  $('open').textContent = n < steps.length - 1 ? '次へ' : '鍵をひらく';
+  $('open').disabled = false;
+  $('prev').hidden = n === 0;
+  $('msg').textContent = '';
+}
+showStep(0);
+$('prev').addEventListener('click', () => { if (!busy) showStep(step - 1); });
+
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const md = getMd();
+  if (busy) return;
   clearInterval(timer);
-  if (!$('initial').value.trim() || !$('job').value.trim() || !md) {
-    $('msg').textContent = 'すべて入力してください';
+  const md = getMd();
+  if (![$('initial').value.trim(), $('job').value.trim(), md][step]) {
+    $('msg').textContent = '入力してください';
     return;
   }
+  if (step < steps.length - 1) {
+    showStep(step + 1);
+    if (step === 1) $('job').focus();
+    else document.activeElement.blur();
+    return;
+  }
+  busy = true;
   $('open').disabled = true;
   $('msg').textContent = '';
   try {
@@ -202,6 +233,8 @@ $('form').addEventListener('submit', async (e) => {
   } catch {
     $('msg').textContent = 'つながりませんでした。少し待ってから、もう一度お試しください';
     $('open').disabled = false;
+  } finally {
+    busy = false;
   }
 });
 
@@ -221,7 +254,7 @@ async function reveal(number) {
 $('back').addEventListener('click', () => {
   $('number').textContent = '';
   $('form').reset();
-  $('open').disabled = false;
+  showStep(0);
   $('stage').hidden = true;
   $('form').hidden = false;
 });
