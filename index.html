@@ -183,7 +183,7 @@ dialog .msg{min-height:1.8em;text-align:center;color:var(--suou)}
   </div>
   <div class="gap" aria-hidden="true"></div>
   <p id="hint"><span>鍵には、まだ少し足りません。</span><span>今日のLINEの後ろに<br>変な数字がありませんでしたか？</span><span>見つけた数字を、そっと足してください。</span></p>
-  <div class="tail"><button class="sub" id="back" type="button">とじる</button></div>
+  <div class="tail" aria-hidden="true"></div>
 </section>
 
 <div id="guide" aria-hidden="true">下へ<i></i><i></i></div>
@@ -438,12 +438,12 @@ function toast() {
   setTimeout(showNumber, calm ? 200 : 1500);
 }
 
-/* ---- 1分後のひとことと、下へのガイド ---- */
-const NUDGE_AFTER = 60000;
+/* ---- 30秒後のひとことと、下へのガイド ---- */
+const NUDGE_AFTER = 30000;
 let nudgeAt = 0, nudgeTimer = 0, hintSeen = false, wake = null;
 
 async function keepAwake() {
-  // 1分待つあいだに画面が消えないようにする（対応していない端末では何もしない）
+  // 30秒待つあいだに画面が消えないようにする（対応していない端末では何もしない）
   try { wake = await navigator.wakeLock?.request('screen'); } catch { wake = null; }
 }
 function nudge() {
@@ -511,22 +511,6 @@ new IntersectionObserver((entries) => {
   hintSeen = true;
   $('guide').classList.remove('show');
 }, { rootMargin: '0px 0px -12% 0px' }).observe($('hint'));
-
-$('back').addEventListener('click', () => {
-  secretNumber = '';
-  clearNudge();
-  $('dials').replaceChildren();
-  $('dials').removeAttribute('aria-label');
-  $('result').hidden = true;
-  $('main').hidden = false;
-  $('press').hidden = true;
-  $('form').reset();
-  $('form').hidden = true;
-  $('start').hidden = false;
-  cup.classList.remove('small');
-  pour(0);
-  scrollTo(0, 0);
-});
 
 /* ---- 隠し設定 ---- */
 let pin = '';
